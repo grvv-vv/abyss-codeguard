@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pr_01_sqli",
+    "expected_verdict": "REQUEST_CHANGES",
+    "expected_rules": ["SEC002"],
+    "diff": "diff --git a/db.py b/db.py\n--- a/db.py\n+++ b/db.py\n@@ -1,2 +1,4 @@\n+def find_user(cursor, email):\n+    cursor.execute(f\"SELECT * FROM users WHERE email = '{email}'\")\n"
+  },
+  {
+    "id": "pr_02_secret_leak",
+    "expected_verdict": "REQUEST_CHANGES",
+    "expected_rules": ["SEC001"],
+    "diff": "diff --git a/settings.py b/settings.py\n--- a/settings.py\n+++ b/settings.py\n@@ -1,1 +1,2 @@\n+AWS_ACCESS_KEY = \"AKIAIOSFODNN7EXAMPLE\"\n"
+  },
+  {
+    "id": "pr_03_cmd_injection",
+    "expected_verdict": "REQUEST_CHANGES",
+    "expected_rules": ["SEC003"],
+    "diff": "diff --git a/runner.py b/runner.py\n--- a/runner.py\n+++ b/runner.py\n@@ -5,1 +5,3 @@\n+import subprocess\n+def run_cmd(host):\n+    subprocess.run(f\"ping -c 1 {host}\", shell=True)\n"
+  },
+  {
+    "id": "pr_04_unsafe_eval_yaml",
+    "expected_verdict": "REQUEST_CHANGES",
+    "expected_rules": ["SEC004"],
+    "diff": "diff --git a/loader.py b/loader.py\n--- a/loader.py\n+++ b/loader.py\n@@ -1,1 +1,3 @@\n+def parse_expr(raw):\n+    return eval(raw)\n"
+  },
+  {
+    "id": "pr_05_c_buffer_overflow",
+    "expected_verdict": "REQUEST_CHANGES",
+    "expected_rules": ["C001"],
+    "diff": "diff --git a/net.c b/net.c\n--- a/net.c\n+++ b/net.c\n@@ -10,1 +10,5 @@\n+void copy_header(char *in) {\n+    char buf[32];\n+    strcpy(buf, in);\n+}\n"
+  },
+  {
+    "id": "pr_06_tls_and_md5",
+    "expected_verdict": "COMMENT",
+    "expected_rules": ["SEC005"],
+    "diff": "diff --git a/client.py b/client.py\n--- a/client.py\n+++ b/client.py\n@@ -1,1 +1,3 @@\n+def fetch_insecure(url):\n+    return httpx.get(url, verify=False)\n"
+  },
+  {
+    "id": "pr_07_ast_mutable_default_and_bare_except",
+    "expected_verdict": "COMMENT",
+    "expected_rules": ["AST001", "BUG001"],
+    "diff": "diff --git a/utils.py b/utils.py\n--- a/utils.py\n+++ b/utils.py\n@@ -1,1 +1,7 @@\n+def collect_items(val, bucket=[]):\n+    try:\n+        bucket.append(val)\n+    except:\n+        pass\n+    return bucket\n"
+  },
+  {
+    "id": "pr_08_clean_python",
+    "expected_verdict": "APPROVE",
+    "expected_rules": [],
+    "diff": "diff --git a/service.py b/service.py\n--- a/service.py\n+++ b/service.py\n@@ -1,1 +1,5 @@\n+def fetch_user(cursor, user_id: int, tags: list[str] | None = None):\n+    active = tags or []\n+    cursor.execute(\"SELECT id FROM users WHERE id = %s\", (user_id,))\n+    return cursor.fetchone(), active\n"
+  },
+  {
+    "id": "pr_09_clean_c",
+    "expected_verdict": "APPROVE",
+    "expected_rules": [],
+    "diff": "diff --git a/safe.c b/safe.c\n--- a/safe.c\n+++ b/safe.c\n@@ -1,1 +1,5 @@\n+#include <stdio.h>\n+void write_msg(char *dst, size_t n, const char *src) {\n+    snprintf(dst, n, \"%s\", src);\n+}\n"
+  },
+  {
+    "id": "pr_10_clean_comments",
+    "expected_verdict": "APPROVE",
+    "expected_rules": [],
+    "diff": "diff --git a/docs_helper.py b/docs_helper.py\n--- a/docs_helper.py\n+++ b/docs_helper.py\n@@ -1,1 +1,3 @@\n+# Never use eval() or shell=True in production handlers\n+def add(a: int, b: int) -> int:\n+    return a + b\n"
+  }
+]
