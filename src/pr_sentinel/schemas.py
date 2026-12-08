@@ -62,8 +62,29 @@ class LLMReviewBatch(BaseModel):
     overall_summary: str = Field(default="")
 
 
+class FileWalkthroughItem(BaseModel):
+    """Per-file CodeRabbit-style walkthrough summary for a Pull Request."""
+
+    file_path: str
+    language: str
+    added_lines: int = 0
+    removed_lines: int = 0
+    findings_count: int = 0
+    status: Literal["Clean", "Comment", "Action Required"] = "Clean"
+    summary: str = ""
+
+
+class InlineComment(BaseModel):
+    """GitHub Pull Request Reviews API inline line-anchored review comment."""
+
+    path: str
+    line: int = Field(..., ge=1)
+    side: Literal["RIGHT"] = "RIGHT"
+    body: str
+
+
 class ReviewReport(BaseModel):
-    """Complete audited PR review report produced by PR-Sentinel."""
+    """Complete audited PR review report produced by Abyss-CodeGuard."""
 
     pr_title: str = "Pull Request Review"
     files_reviewed: int
@@ -72,6 +93,9 @@ class ReviewReport(BaseModel):
     verdict: Verdict
     findings: list[ReviewFinding] = Field(default_factory=list)
     severity_counts: dict[str, int] = Field(default_factory=dict)
+    walkthrough: list[FileWalkthroughItem] = Field(default_factory=list)
+    mermaid_diagram: str = ""
+    inline_comments: list[InlineComment] = Field(default_factory=list)
     llm_used: bool = False
     summary: str
     latency_ms: float

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -18,10 +19,11 @@ from pr_sentinel.github_client import fetch_github_pr
 st.set_page_config(page_title="Abyss-CodeGuard — AI PR Security Reviewer", page_icon="🛡️", layout="wide")
 
 PRESET_DIFFS = {
-    "Python Security Leak PR (SQLi + API Key + Mutable Default)": """diff --git a/app/auth.py b/app/auth.py
+    "Python Security Leak PR (Fake Demo Key + SQLi + Bare Except)": """diff --git a/app/auth.py b/app/auth.py
 --- a/app/auth.py
 +++ b/app/auth.py
 @@ -10,2 +10,12 @@
++# Sample fake key to demonstrate secret detection:
 +API_KEY = "AIzaSyD9876543210abcdefghijklmnopqrstuv"
 +
 +def get_user(cursor, username, cache=[]):
@@ -31,7 +33,14 @@ PRESET_DIFFS = {
 +    except:
 +        return None
 """,
-    "C Buffer Overflow PR (strcpy + gets)": """diff --git a/src/parser.c b/src/parser.c
+    "React XSS + C Buffer Overflow Multi-File PR": """diff --git a/web/CommentBox.tsx b/web/CommentBox.tsx
+--- a/web/CommentBox.tsx
++++ b/web/CommentBox.tsx
+@@ -1,2 +1,6 @@
++export function CommentBox({ html }: { html: string }) {
++    return <div dangerouslySetInnerHTML={{ __html: html }} />;
++}
+diff --git a/src/parser.c b/src/parser.c
 --- a/src/parser.c
 +++ b/src/parser.c
 @@ -1,2 +1,8 @@
@@ -55,7 +64,10 @@ PRESET_DIFFS = {
 }
 
 st.title("Abyss-CodeGuard — Autonomous GitHub PR Security Reviewer")
-st.caption("Deterministic Hunk-Level Python/C AST + JS/TS XSS OWASP Engine fused with Google Gemini 3.5 Structured Review")
+st.caption(
+    "Open-Source CodeRabbit-Style PR Auditor: Hunk-Level Python/C AST + JS/TS XSS + "
+    "PR Walkthrough + 1-Click GitHub Inline Suggestions"
+)
 
 with st.sidebar:
     st.header("Audit Mode")
@@ -76,7 +88,7 @@ else:
     run_btn = st.button("Fetch & Audit GitHub PR", type="primary")
 
 if run_btn:
-    with st.spinner("Running diff parser, OWASP/AST rules, and risk scoring..."):
+    with st.spinner("Running diff parser, AST/OWASP analyzer, Walkthrough, and inline suggestion builder..."):
         try:
             if input_mode == "Live GitHub Pull Request":
                 pr_title, diff_text = fetch_github_pr(gh_repo, int(gh_pr))
@@ -87,23 +99,40 @@ if run_btn:
             st.error(f"Review failed: {exc}")
             st.stop()
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Verdict", report.verdict)
     c2.metric("Risk Score", f"{report.risk_score} / 100")
-    c3.metric("Total Findings", str(len(report.findings)))
-    c4.metric("Latency", f"{report.latency_ms} ms")
+    c3.metric("Findings", str(len(report.findings)))
+    c4.metric("Inline Suggestions", str(len(report.inline_comments)))
+    c5.metric("Latency", f"{report.latency_ms} ms")
 
-    st.subheader("Line-Anchored Findings")
-    if not report.findings:
-        st.success("Zero issues found — PR is clean and approved!")
-    else:
-        for f in report.findings:
-            with st.expander(f"[{f.severity.upper()}] {f.rule_id} | {f.file_path}:L{f.line} — {f.title}", expanded=True):
-                st.markdown(f"**Category:** `{f.category}` | **Engine:** `{f.source}`")
-                st.markdown(f"**Explanation:** {f.explanation}")
-                if f.suggested_fix:
-                    st.code(f.suggested_fix, language="text")
+    tab_findings, tab_walkthrough, tab_github = st.tabs(
+        ["Inline Findings & 1-Click Suggestions", "PR Walkthrough & Impact Map", "GitHub Review & API Payload"]
+    )
 
-    st.subheader("GitHub-Ready Markdown Review Comment")
-    md_out = format_markdown_review(report)
-    st.code(md_out, language="markdown")
+    with tab_findings:
+        if not report.findings:
+            st.success("Zero issues found — PR is clean and approved!")
+        else:
+            for ic in report.inline_comments:
+                with st.expander(f"Inline Comment -> {ic.path}:L{ic.line}", expanded=True):
+                    st.markdown(ic.body)
+
+    with tab_walkthrough:
+        st.subheader("File-by-File Walkthrough")
+        if report.walkthrough:
+            st.dataframe(
+                [item.model_dump() for item in report.walkthrough],
+                use_container_width=True,
+                hide_index=True,
+            )
+        if report.mermaid_diagram:
+            st.subheader("PR Impact Map (Mermaid)")
+            st.code(report.mermaid_diagram, language="mermaid")
+
+    with tab_github:
+        st.subheader("GitHub-Ready Markdown Walkthrough Comment")
+        md_out = format_markdown_review(report)
+        st.code(md_out, language="markdown")
+        st.subheader("GitHub Pull Request Reviews API Inline Payload (`comments[]`)")
+        st.code(json.dumps([c.model_dump() for c in report.inline_comments], indent=2), language="json")

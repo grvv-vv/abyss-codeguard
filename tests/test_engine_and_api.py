@@ -80,3 +80,70 @@ def test_fastapi_routes_and_openapi_schema():
     )
     assert resp.report.verdict == "REQUEST_CHANGES"
     assert resp.report.findings[0].rule_id == "SEC004"
+
+
+def test_coderabbit_walkthrough_mermaid_and_inline_suggestions():
+    diff = """diff --git a/app/client.py b/app/client.py
+--- a/app/client.py
++++ b/app/client.py
+@@ -1,1 +1,7 @@
++API_KEY = "AIzaSyD9876543210abcdefghijklmnopqrstuv"
++def fetch():
++    try:
++        return requests.get("https://example.com", verify=False)
++    except:
++        return None
+diff --git a/app/clean.py b/app/clean.py
+--- a/app/clean.py
++++ b/app/clean.py
+@@ -1,1 +1,2 @@
++def add(a: int, b: int) -> int:
++    return a + b
+"""
+    report = review_diff(diff, pr_title="HTTP Client Update", use_llm=False)
+    assert len(report.walkthrough) == 2
+    by_path = {w.file_path: w for w in report.walkthrough}
+    assert by_path["app/client.py"].status == "Action Required"
+    assert by_path["app/clean.py"].status == "Clean"
+
+    assert "flowchart LR" in report.mermaid_diagram
+    assert "BLOCKED: app/client.py" in report.mermaid_diagram
+    assert "CLEAN: app/clean.py" in report.mermaid_diagram
+
+    # Verify clickable 1-click GitHub ```suggestion code blocks are synthesized
+    bodies = "\n".join(c.body for c in report.inline_comments)
+    assert "```suggestion" in bodies
+    assert "verify=True" in bodies
+    assert "except Exception as exc:" in bodies
+    assert 'os.environ["API_KEY"]' in bodies
+
+    md = format_markdown_review(report)
+    assert "### Changes Walkthrough" in md
+    assert "### PR Impact Map" in md
+
+
+def test_post_pr_review_sends_inline_comments_and_falls_back_on_422():
+    calls: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        import json
+
+        body = json.loads(request.content.decode("utf-8"))
+        calls.append(body)
+        if "comments" in body:
+            return httpx.Response(422, json={"message": "Unprocessable Entity"})
+        return httpx.Response(200, json={"id": 42, "state": "COMMENTED"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    res = post_pr_review(
+        "grvv-vv/abyss-codeguard",
+        5,
+        "## Walkthrough",
+        event="COMMENT",
+        comments=[{"path": "a.py", "line": 10, "side": "RIGHT", "body": "Fix me"}],
+        client=client,
+    )
+    assert res["id"] == 42
+    assert len(calls) == 2
+    assert "comments" in calls[0]
+    assert "comments" not in calls[1]

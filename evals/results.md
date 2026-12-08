@@ -6,4 +6,4 @@
 | Seeded Vulnerability Recall | **100.0%** |
 | Clean-PR False Positive Rate | **0.0%** |
 | Merge Verdict Accuracy | **100.0%** |
-| Median (p50) Audit Latency | **0.18 ms** |
+| Median (p50) Audit Latency | **0.27 ms** |

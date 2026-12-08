@@ -21,8 +21,13 @@ flowchart TD
     B --> C["Hunk-Level Python/C AST & JS/TS XSS Analyzer (<1ms)"]
     C -->|"SEC001-005, JS001, C001, BUG001, AST001"| D["Gemini 3.5 Structured Reviewer (Optional)"]
     D -->|"Strict Diff-Line Validation + Deduplication"| E["Risk Scorer & Merge Verdict Engine"]
-    E --> F["CLI (--post) / FastAPI REST API / Streamlit Dashboard"]
+    E --> F["PR Walkthrough + Mermaid + Inline ```suggestion Comments (GitHub Action / CLI / UI)"]
 ```
+
+### CodeRabbit-Style Features (Zero Paid SaaS Required)
+- **Drop-In Auto-PR GitHub Action (`.github/workflows/abyss-codeguard-pr.yml`):** Automatically audits every opened or updated Pull Request using `GITHUB_TOKEN`.
+- **Inline Line-Anchored Comments + 1-Click `Commit suggestion`:** Attaches comments straight to exact diff lines in GitHub's *Files Changed* tab with ready-to-commit ` ```suggestion ` fix blocks (`verify=True`, `shell=False`, `yaml.safe_load`, `except Exception as exc:`, env-var secret replacement).
+- **Executive PR Walkthrough & Mermaid Impact Map:** Auto-generates a per-file change table (`Clean` / `Comment` / `Action Required`) plus a Mermaid PR impact diagram on every review.
 
 ### What It Catches Deterministically (Zero LLM Needed)
 - **`SEC001`** (Critical): Hardcoded real secrets (`AKIA`, `ghp_`, `sk-`, `AIza`, `AQ.`) everywhere + credentials in production code (ignores dummy test fixtures inside `tests/` for **0% false positives**)

@@ -36,7 +36,14 @@ def main() -> None:
         title, diff_text = fetch_github_pr(args.repo, args.pr_number)
         report = review_diff(diff_text, pr_title=title, use_llm=not args.no_llm)
         if args.post:
-            post_pr_review(args.repo, args.pr_number, format_markdown_review(report), event=report.verdict)
+            inline_payload = [c.model_dump() for c in report.inline_comments]
+            post_pr_review(
+                args.repo,
+                args.pr_number,
+                format_markdown_review(report),
+                event=report.verdict,
+                comments=inline_payload,
+            )
 
     if args.as_json:
         print(json.dumps(report.model_dump(), indent=2))
