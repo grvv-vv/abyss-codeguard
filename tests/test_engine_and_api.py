@@ -4,7 +4,7 @@ import httpx
 
 from api.main import DiffReviewRequest, app, health_check, review_raw_diff
 from pr_sentinel.engine import format_markdown_review, review_diff
-from pr_sentinel.github_client import fetch_github_pr
+from pr_sentinel.github_client import fetch_github_pr, post_pr_review
 
 
 def test_review_engine_approves_clean_diff():
@@ -47,6 +47,21 @@ def test_github_client_fetches_pr_title_and_diff():
     title, diff = fetch_github_pr("grvv-vv/travelbrain-multi-agent", 1, client=client)
     assert title == "Fix timeout handling"
     assert "+++ b/a.py" in diff
+
+
+def test_github_client_posts_pr_review():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["method"] = request.method
+        captured["url"] = str(request.url)
+        return httpx.Response(200, json={"id": 999, "state": "COMMENTED"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    res = post_pr_review("grvv-vv/pr-sentinel-ai", 2, "## Audit", event="COMMENT", client=client)
+    assert res["id"] == 999
+    assert captured["method"] == "POST"
+    assert captured["url"].endswith("/repos/grvv-vv/pr-sentinel-ai/pulls/2/reviews")
 
 
 def test_fastapi_routes_and_openapi_schema():

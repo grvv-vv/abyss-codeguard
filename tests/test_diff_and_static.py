@@ -65,3 +65,42 @@ def test_static_analyzer_catches_unsafe_c_buffer_overflow_and_ignores_comments()
     assert len(findings) == 1
     assert findings[0].rule_id == "C001"
     assert findings[0].line == 4
+
+
+def test_multiline_ast_evasions_and_tsx_xss_and_test_fixture_filter():
+    multiline_diff = """diff --git a/orders.py b/orders.py
+--- a/orders.py
++++ b/orders.py
+@@ -1,1 +1,12 @@
++def add_order(
++    oid: int,
++    cache: list = [],
++):
++    cursor.execute(
++        f"SELECT * FROM orders WHERE id = {oid}"
++    )
++    subprocess.run(
++        f"echo {oid}",
++        shell=True,
++    )
+diff --git a/web/Bio.tsx b/web/Bio.tsx
+--- a/web/Bio.tsx
++++ b/web/Bio.tsx
+@@ -1,1 +1,4 @@
++export function Bio({ html }: { html: string }) {
++  eval(html);
++  return <div dangerouslySetInnerHTML={{ __html: html }} />;
++}
+diff --git a/tests/test_auth.py b/tests/test_auth.py
+--- a/tests/test_auth.py
++++ b/tests/test_auth.py
+@@ -1,1 +1,3 @@
++def test_login():
++    password = "test_dummy_password_123"
+"""
+    files = parse_unified_diff(multiline_diff)
+    by_name = {f.file_path: analyze_file_static(f) for f in files}
+
+    assert {"AST001", "SEC002", "SEC003"}.issubset({f.rule_id for f in by_name["orders.py"]})
+    assert {"SEC004", "JS001"}.issubset({f.rule_id for f in by_name["web/Bio.tsx"]})
+    assert by_name["tests/test_auth.py"] == []

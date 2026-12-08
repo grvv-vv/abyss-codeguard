@@ -1,4 +1,4 @@
-"""GitHub REST API client to fetch Pull Request metadata/diffs and optionally post reviews."""
+"""GitHub REST API client to fetch Pull Request diffs and publish automated PR reviews."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ GITHUB_API_BASE = "https://api.github.com"
 def _auth_headers(accept: str = "application/vnd.github+json") -> dict[str, str]:
     headers = {
         "Accept": accept,
-        "User-Agent": "PR-Sentinel/0.1",
+        "User-Agent": "PR-Sentinel/0.2",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -40,6 +40,32 @@ def fetch_github_pr(
         diff_resp = http.get(url, headers=_auth_headers("application/vnd.github.v3.diff"))
         diff_resp.raise_for_status()
         return pr_title, diff_resp.text
+    finally:
+        if owns_client:
+            http.close()
+
+
+def post_pr_review(
+    repo: str,
+    pr_number: int,
+    body: str,
+    event: str = "COMMENT",
+    timeout: float = 15.0,
+    client: httpx.Client | None = None,
+) -> dict[str, object]:
+    """Post a formatted PR-Sentinel Markdown review back to a GitHub Pull Request."""
+    headers = _auth_headers("application/vnd.github+json")
+    if client is None and "Authorization" not in headers:
+        raise ValueError("GITHUB_TOKEN environment variable is required to post PR reviews.")
+
+    owns_client = client is None
+    http = client or httpx.Client(timeout=timeout, follow_redirects=True)
+    url = f"{GITHUB_API_BASE}/repos/{repo.strip('/')}/pulls/{pr_number}/reviews"
+
+    try:
+        resp = http.post(url, headers=headers, json={"body": body, "event": event})
+        resp.raise_for_status()
+        return resp.json()
     finally:
         if owns_client:
             http.close()

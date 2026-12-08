@@ -1,9 +1,9 @@
 {
-  "total_prs": 10,
+  "total_prs": 15,
   "vulnerability_recall_pct": 100.0,
   "false_positive_rate_pct": 0.0,
   "verdict_accuracy_pct": 100.0,
-  "p50_latency_ms": 0.16,
+  "p50_latency_ms": 0.18,
   "cases": [
     {
       "id": "pr_01_sqli",
@@ -16,7 +16,7 @@
         "SEC002"
       ],
       "risk_score": 35,
-      "latency_ms": 0.4
+      "latency_ms": 0.57
     },
     {
       "id": "pr_02_secret_leak",
@@ -29,7 +29,7 @@
         "SEC001"
       ],
       "risk_score": 35,
-      "latency_ms": 0.11
+      "latency_ms": 0.13
     },
     {
       "id": "pr_03_cmd_injection",
@@ -42,7 +42,7 @@
         "SEC003"
       ],
       "risk_score": 20,
-      "latency_ms": 0.18
+      "latency_ms": 0.23
     },
     {
       "id": "pr_04_unsafe_eval_yaml",
@@ -55,7 +55,7 @@
         "SEC004"
       ],
       "risk_score": 20,
-      "latency_ms": 0.17
+      "latency_ms": 0.14
     },
     {
       "id": "pr_05_c_buffer_overflow",
@@ -68,7 +68,7 @@
         "C001"
       ],
       "risk_score": 35,
-      "latency_ms": 0.1
+      "latency_ms": 0.08
     },
     {
       "id": "pr_06_tls_and_md5",
@@ -81,7 +81,7 @@
         "SEC005"
       ],
       "risk_score": 10,
-      "latency_ms": 0.15
+      "latency_ms": 0.16
     },
     {
       "id": "pr_07_ast_mutable_default_and_bare_except",
@@ -99,16 +99,70 @@
       "latency_ms": 0.24
     },
     {
-      "id": "pr_08_clean_python",
+      "id": "pr_08_multiline_sqli_evasion",
+      "expected_verdict": "REQUEST_CHANGES",
+      "actual_verdict": "REQUEST_CHANGES",
+      "expected_rules": [
+        "SEC002"
+      ],
+      "detected_rules": [
+        "SEC002"
+      ],
+      "risk_score": 35,
+      "latency_ms": 0.18
+    },
+    {
+      "id": "pr_09_multiline_shell_true_evasion",
+      "expected_verdict": "REQUEST_CHANGES",
+      "actual_verdict": "REQUEST_CHANGES",
+      "expected_rules": [
+        "SEC003"
+      ],
+      "detected_rules": [
+        "SEC003"
+      ],
+      "risk_score": 20,
+      "latency_ms": 0.18
+    },
+    {
+      "id": "pr_10_multiline_mutable_default_evasion",
+      "expected_verdict": "COMMENT",
+      "actual_verdict": "COMMENT",
+      "expected_rules": [
+        "AST001"
+      ],
+      "detected_rules": [
+        "AST001"
+      ],
+      "risk_score": 10,
+      "latency_ms": 0.19
+    },
+    {
+      "id": "pr_11_tsx_xss_and_eval",
+      "expected_verdict": "REQUEST_CHANGES",
+      "actual_verdict": "REQUEST_CHANGES",
+      "expected_rules": [
+        "JS001",
+        "SEC004"
+      ],
+      "detected_rules": [
+        "JS001",
+        "SEC004"
+      ],
+      "risk_score": 40,
+      "latency_ms": 0.09
+    },
+    {
+      "id": "pr_12_clean_python",
       "expected_verdict": "APPROVE",
       "actual_verdict": "APPROVE",
       "expected_rules": [],
       "detected_rules": [],
       "risk_score": 0,
-      "latency_ms": 0.28
+      "latency_ms": 0.31
     },
     {
-      "id": "pr_09_clean_c",
+      "id": "pr_13_clean_c",
       "expected_verdict": "APPROVE",
       "actual_verdict": "APPROVE",
       "expected_rules": [],
@@ -117,13 +171,22 @@
       "latency_ms": 0.07
     },
     {
-      "id": "pr_10_clean_comments",
+      "id": "pr_14_clean_comments",
       "expected_verdict": "APPROVE",
       "actual_verdict": "APPROVE",
       "expected_rules": [],
       "detected_rules": [],
       "risk_score": 0,
-      "latency_ms": 0.12
+      "latency_ms": 0.16
+    },
+    {
+      "id": "pr_15_clean_test_dummy_password",
+      "expected_verdict": "APPROVE",
+      "actual_verdict": "APPROVE",
+      "expected_rules": [],
+      "detected_rules": [],
+      "risk_score": 0,
+      "latency_ms": 0.18
     }
   ]
 }

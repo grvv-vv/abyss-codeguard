@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from pr_sentinel.engine import format_markdown_review, review_diff
-from pr_sentinel.github_client import fetch_github_pr
+from pr_sentinel.github_client import fetch_github_pr, post_pr_review
 
 
 def main() -> None:
@@ -24,6 +24,7 @@ def main() -> None:
     p_gh.add_argument("repo", help="GitHub repo in owner/name format")
     p_gh.add_argument("pr_number", type=int, help="Pull Request number")
     p_gh.add_argument("--no-llm", action="store_true", help="Run deterministic static + AST engine only")
+    p_gh.add_argument("--post", action="store_true", help="Publish formatted review to GitHub PR (requires GITHUB_TOKEN)")
     p_gh.add_argument("--json", action="store_true", dest="as_json", help="Print JSON instead of Markdown")
 
     args = parser.parse_args()
@@ -34,6 +35,8 @@ def main() -> None:
     else:
         title, diff_text = fetch_github_pr(args.repo, args.pr_number)
         report = review_diff(diff_text, pr_title=title, use_llm=not args.no_llm)
+        if args.post:
+            post_pr_review(args.repo, args.pr_number, format_markdown_review(report), event=report.verdict)
 
     if args.as_json:
         print(json.dumps(report.model_dump(), indent=2))
