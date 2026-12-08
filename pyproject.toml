@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pr-sentinel"
+name = "abyss-codeguard"
 version = "0.1.0"
 description = "Autonomous GitHub PR Code & OWASP Security Reviewer combining AST/static rules with Gemini 3.5 structured review"
 requires-python = ">=3.11"
@@ -24,6 +24,7 @@ dev = [
 ]
 
 [project.scripts]
+abyss-codeguard = "pr_sentinel.cli:main"
 pr-sentinel = "pr_sentinel.cli:main"
 
 [tool.setuptools.packages.find]

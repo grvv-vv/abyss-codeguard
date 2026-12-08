@@ -1,4 +1,4 @@
-"""Streamlit Interactive Dashboard for PR-Sentinel AI Code & Security Reviewer."""
+"""Streamlit Interactive Dashboard for Abyss-CodeGuard AI Code & Security Reviewer."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import streamlit as st
 from pr_sentinel.engine import format_markdown_review, review_diff
 from pr_sentinel.github_client import fetch_github_pr
 
-st.set_page_config(page_title="PR-Sentinel — AI Code & Security Reviewer", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Abyss-CodeGuard — AI PR Security Reviewer", page_icon="🛡️", layout="wide")
 
 PRESET_DIFFS = {
     "Python Security Leak PR (SQLi + API Key + Mutable Default)": """diff --git a/app/auth.py b/app/auth.py
@@ -54,8 +54,8 @@ PRESET_DIFFS = {
 """,
 }
 
-st.title("PR-Sentinel — Autonomous GitHub PR Code & Security Reviewer")
-st.caption("Deterministic OWASP + Python/C AST Analyzer fused with Google Gemini 3.5 Structured Review")
+st.title("Abyss-CodeGuard — Autonomous GitHub PR Security Reviewer")
+st.caption("Deterministic Hunk-Level Python/C AST + JS/TS XSS OWASP Engine fused with Google Gemini 3.5 Structured Review")
 
 with st.sidebar:
     st.header("Audit Mode")
@@ -65,7 +65,7 @@ with st.sidebar:
     if input_mode == "Paste / Preset Unified Diff":
         preset_name = st.selectbox("Load Sample PR Diff", list(PRESET_DIFFS.keys()))
     else:
-        gh_repo = st.text_input("GitHub Repo (owner/name)", value="grvv-vv/travelbrain-multi-agent")
+        gh_repo = st.text_input("GitHub Repo (owner/name)", value="grvv-vv/atlasflow")
         gh_pr = st.number_input("Pull Request #", min_value=1, value=1)
 
 if input_mode == "Paste / Preset Unified Diff":

@@ -86,7 +86,7 @@ def review_diff(
 def format_markdown_review(report: ReviewReport) -> str:
     """Render a clean GitHub-ready Pull Request Markdown review comment."""
     lines = [
-        f"## PR-Sentinel Audit: `{report.verdict}` (Risk Score: {report.risk_score}/100)",
+        f"## Abyss-CodeGuard Audit: `{report.verdict}` (Risk Score: {report.risk_score}/100)",
         "",
         report.summary,
         "",

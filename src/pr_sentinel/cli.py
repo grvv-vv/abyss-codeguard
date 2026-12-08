@@ -12,7 +12,7 @@ from pr_sentinel.github_client import fetch_github_pr, post_pr_review
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="PR-Sentinel: Autonomous PR Code & Security Reviewer")
+    parser = argparse.ArgumentParser(description="Abyss-CodeGuard: Autonomous PR Security & Code Reviewer")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_diff = sub.add_parser("diff", help="Review a local unified diff file")

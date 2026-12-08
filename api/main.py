@@ -11,9 +11,9 @@ from pr_sentinel.github_client import fetch_github_pr
 from pr_sentinel.schemas import ReviewReport
 
 app = FastAPI(
-    title="PR-Sentinel AI Code & Security Reviewer API",
-    version="0.1.0",
-    description="Autonomous Pull Request auditing combining OWASP/AST static analysis with Gemini 3.5 structured review.",
+    title="Abyss-CodeGuard — AI PR Security & Code Reviewer API",
+    version="0.2.0",
+    description="Autonomous Pull Request auditing combining hunk-level Python/C AST + JS/TS XSS OWASP checks with Gemini 3.5 structured review.",
 )
 
 
@@ -36,7 +36,7 @@ class ReviewAPIResponse(BaseModel):
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
-    return {"status": "ok", "service": "pr-sentinel-api"}
+    return {"status": "ok", "service": "abyss-codeguard-api"}
 
 
 @app.post("/review/diff", response_model=ReviewAPIResponse)
