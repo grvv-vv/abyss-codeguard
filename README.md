@@ -1,5 +1,6 @@
 # Abyss-CodeGuard — Autonomous GitHub PR Security & Code Reviewer
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-abyss--codeguard.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://abyss-codeguard.streamlit.app/)
 [![CI](https://github.com/grvv-vv/abyss-codeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/grvv-vv/abyss-codeguard/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-blue)
 ![OWASP + AST](https://img.shields.io/badge/Engine-Python%2FC%20AST%20%2B%20JS%20XSS%20%2B%20Gemini-orange)
